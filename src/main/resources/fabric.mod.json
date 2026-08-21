@@ -1,20 +1,17 @@
 {
   "schemaVersion": 1,
   "id": "vulkanmod",
-  "version": "${version}",
-
-  "name": "VulkanMod",
-  "description": "Bring Vulkan to Minecraft!",
+  "version": "0.4.5-mc1.21.11-mobile11",
+  "name": "VulkanMod Mobile",
+  "description": "Brings Vulkan 1.1 renderer optimization to Minecraft 1.21.11 on Mobile devices!",
   "authors": [
-    "Collateral"
+    "Collateral",
+    "AI Studio Mobile Optimizer"
   ],
   "contact": {
-    "homepage": "",
     "sources": "https://github.com/xCollateral/VulkanMod"
   },
-
   "icon": "assets/vulkanmod/vlogo.png",
-
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -24,8 +21,7 @@
   "mixins": [
     "vulkanmod.mixins.json"
   ],
-  "accessWidener" : "vulkanmod.accesswidener",
-
+  "accessWidener": "vulkanmod.accesswidener",
   "depends": {
     "fabricloader": ">=0.14.14",
     "minecraft": "1.21.11"

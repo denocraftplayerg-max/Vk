@@ -1,5 +1,4 @@
 package net.vulkanmod;
-
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.renderer.v1.Renderer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -9,42 +8,35 @@ import net.vulkanmod.config.UpdateChecker;
 import net.vulkanmod.render.chunk.build.frapi.VulkanModRenderer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-
 import java.nio.file.Path;
 
 public class Initializer implements ClientModInitializer {
-	public static final Logger LOGGER = LogManager.getLogger("VulkanMod");
+    public static final Logger LOGGER = LogManager.getLogger("VulkanMod-Mobile-1.1");
+    private static String VERSION;
+    public static Config CONFIG;
 
-	private static String VERSION;
-	public static Config CONFIG;
+    @Override
+    public void onInitializeClient() {
+        VERSION = FabricLoader.getInstance()
+                .getModContainer("vulkanmod")
+                .get()
+                .getMetadata()
+                .getVersion().getFriendlyString();
+        LOGGER.info("== VulkanMod Mobile 1.21.11 (Target: Vulkan 1.1 Pure Core) ==");
+        var configPath = FabricLoader.getInstance()
+                .getConfigDir()
+                .resolve("vulkanmod_settings.json");
+        CONFIG = loadConfig(configPath);
+        Platform.init();
+        Renderer.register(VulkanModRenderer.INSTANCE);
+        UpdateChecker.checkForUpdates();
+    }
 
-	@Override
-	public void onInitializeClient() {
-		VERSION = FabricLoader.getInstance()
-				.getModContainer("vulkanmod")
-				.get()
-				.getMetadata()
-				.getVersion().getFriendlyString();
-
-		LOGGER.info("== VulkanMod ==");
-
-		var configPath = FabricLoader.getInstance()
-				.getConfigDir()
-				.resolve("vulkanmod_settings.json");
-
-		CONFIG = loadConfig(configPath);
-		Platform.init();
-
-		Renderer.register(VulkanModRenderer.INSTANCE);
-
-		UpdateChecker.checkForUpdates();
-	}
-
-	private static Config loadConfig(Path path) {
+    private static Config loadConfig(Path path) {
         return Config.load(path);
-	}
+    }
 
-	public static String getVersion() {
-		return VERSION;
-	}
+    public static String getVersion() {
+        return VERSION;
+    }
 }

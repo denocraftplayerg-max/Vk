@@ -1,14 +1,13 @@
-#version 460
-
+#version 450
 #include "light.glsl"
 #include "fog.glsl"
 
-layout (binding = 0) uniform UB0 {
+layout (binding = 0) uniform UniformBufferObject {
     mat4 MVP;
     int CurrentTime;
 };
 
-layout(binding = 1) uniform UB1 {
+layout(binding = 1) uniform UBO {
     vec4 FogColor;
     float FogEnvironmentalStart;
     float FogEnvironmentalEnd;
@@ -22,7 +21,7 @@ layout(binding = 1) uniform UB1 {
     int UseRgss;
 };
 
-layout (binding = 2) uniform SectionData {
+layout (binding = 2) uniform UBO2 {
     ivec4 SectionOffsets[128];
     vec4 SectionFadeFactors[128];
 };
@@ -32,7 +31,6 @@ layout (push_constant) uniform pushConstant {
 };
 
 layout (binding = 4) uniform sampler2D Sampler2;
-
 
 layout (location = 0) out vec4 vertexColor;
 layout (location = 1) out vec2 texCoord0;
@@ -56,12 +54,10 @@ layout (location = 4) out flat float fadeFactor;
 
 const float UV_INV = 1.0 / 32768.0;
 const vec3 POSITION_INV = vec3(1.0 / 2048.0);
-const vec3 POSITION_OFFSET = vec3(4.0);
 
 vec3 getVertexPosition() {
     const int encOffset = SectionOffsets[gl_InstanceIndex >> 2][gl_InstanceIndex & 3];
     const vec3 baseOffset = bitfieldExtract(ivec3(encOffset) >> ivec3(0, 16, 8), 0, 8);
-
     #ifdef COMPRESSED_VERTEX
         return fma(Position.xyz, POSITION_INV, ModelOffset + baseOffset);
     #else
@@ -72,17 +68,10 @@ vec3 getVertexPosition() {
 void main() {
     const vec3 pos = getVertexPosition();
     gl_Position = MVP * vec4(pos, 1.0);
-
     sphericalVertexDistance = fog_spherical_distance(pos);
     cylindricalVertexDistance = fog_cylindrical_distance(pos);
-
     const vec4 Color = unpackUnorm4x8(PackedColor);
-
     vertexColor = Color * sample_lightmap2(Sampler2, Position.a);
-//    vertexColor = Color * sample_lightmap(Sampler2, UV2);
-
     fadeFactor = SectionFadeFactors[gl_InstanceIndex >> 2][gl_InstanceIndex & 3];
-
     texCoord0 = UV0 * UV_INV;
-//    texCoord0 = UV0;
 }
