@@ -27,6 +27,7 @@ public abstract class DeviceManager {
     public static VkPhysicalDeviceProperties deviceProperties;
     public static VkPhysicalDeviceMemoryProperties memoryProperties;
     public static SurfaceProperties surfaceProperties;
+    public static boolean fullScreenExclusiveControl = false;
     static GraphicsQueue graphicsQueue;
     static PresentQueue presentQueue;
     static TransferQueue transferQueue;
@@ -81,7 +82,7 @@ public abstract class DeviceManager {
                 Initializer.CONFIG.device = -1;
             }
             physicalDevice = DeviceManager.device.physicalDevice;
-            deviceProperties = device.properties;
+            deviceProperties = device.properties();
             memoryProperties = VkPhysicalDeviceMemoryProperties.malloc();
             vkGetPhysicalDeviceMemoryProperties(physicalDevice, memoryProperties);
             surfaceProperties = querySurfaceProperties(physicalDevice, stack);
@@ -92,7 +93,7 @@ public abstract class DeviceManager {
         ArrayList<Device> mobileGPUs = new ArrayList<>();
         ArrayList<Device> discreteGPUs = new ArrayList<>();
         for (Device device : suitableDevices) {
-            int deviceType = device.properties.deviceType();
+            int deviceType = device.deviceType;
             if (deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
                 discreteGPUs.add(device);
             } else {

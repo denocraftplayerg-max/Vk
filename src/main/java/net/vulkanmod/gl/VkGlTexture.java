@@ -165,6 +165,39 @@ public class VkGlTexture {
 
     public static VkGlTexture getBoundTexture() { return boundTexture; }
 
+    public static void generateMipmap(int target) {
+        if (target != GL11.GL_TEXTURE_2D)
+            throw new UnsupportedOperationException("target != GL_TEXTURE_2D not supported");
+    }
+
+    public static int getTexLevelParameter(int target, int level, int pName) {
+        if (target != GL11.GL_TEXTURE_2D)
+            throw new UnsupportedOperationException("target != GL_TEXTURE_2D not supported");
+
+        if (boundTexture == null)
+            return -1;
+
+        return switch (pName) {
+            case GL11.GL_TEXTURE_INTERNAL_FORMAT -> GlUtil.getGlFormat(boundTexture.vulkanImage.format);
+            case GL11.GL_TEXTURE_WIDTH -> boundTexture.vulkanImage.width;
+            case GL11.GL_TEXTURE_HEIGHT -> boundTexture.vulkanImage.height;
+            default -> -1;
+        };
+    }
+
+    public static void getTexImage(int tex, int level, int format, int type, long pixels) {
+        VulkanImage image = boundTexture.vulkanImage;
+        VkGlBuffer buffer = VkGlBuffer.getPixelPackBufferBound();
+        long ptr;
+        if (buffer != null) {
+            buffer.data.position((int) pixels);
+            ptr = MemoryUtil.memAddress(buffer.data);
+        } else {
+            ptr = pixels;
+        }
+        ImageUtil.downloadTexture(image, ptr);
+    }
+
     public final int id;
     VulkanImage vulkanImage;
     int width, height;

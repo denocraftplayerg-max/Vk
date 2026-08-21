@@ -114,7 +114,12 @@ public class Vulkan {
     }
     
     private static void setupDebugMessenger() {}
-    public static void setDebugLabel(MemoryStack stack, int objectType, long handle, String label) {}
+
+    public static class Debug {
+        public static void setDebugLabel(MemoryStack stack, int objectType, long handle, String label) {}
+        public static void pushDebugSection(VkCommandBuffer commandBuffer, String s) {}
+        public static void popDebugSection(VkCommandBuffer commandBuffer) {}
+    }
     
     private static void createSurface(long handle) {
         window = handle;
