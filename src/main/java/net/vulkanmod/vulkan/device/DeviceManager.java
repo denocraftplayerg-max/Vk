@@ -224,6 +224,14 @@ public abstract class DeviceManager {
     public static TransferQueue getTransferQueue() { return transferQueue; }
     public static ComputeQueue getComputeQueue() { return computeQueue; }
     
+    public static VkPhysicalDeviceProperties deviceProperties() {
+        return deviceProperties;
+    }
+
+    public static VkPhysicalDeviceMemoryProperties memoryProperties() {
+        return memoryProperties;
+    }
+    
     public static SurfaceProperties querySurfaceProperties(VkPhysicalDevice device, MemoryStack stack) {
         long surface = Vulkan.getSurface();
         SurfaceProperties details = new SurfaceProperties();
